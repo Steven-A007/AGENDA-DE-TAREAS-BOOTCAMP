@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda de Tareas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="page">
+
+    <header class="page__header">
+      <p class="eyebrow">CUADERNO PERSONAL &middot; <span id="today"></span></p>
+      <h1 class="title">Agenda de <em>tareas</em></h1>
+      <p class="stats" id="stats">Sin tareas todavía.</p>
+    </header>
+
+    <section class="entry-form" aria-label="Agregar nueva tarea">
+      <input
+        type="text"
+        id="input-title"
+        class="entry-form__title"
+        placeholder="Título de la tarea…"
+        maxlength="80"
+      >
+      <textarea
+        id="input-description"
+        class="entry-form__desc"
+        placeholder="Descripción (opcional)…"
+        rows="2"
+        maxlength="280"
+      ></textarea>
+      <button id="btn-add" class="btn-add" type="button">
+        <span class="btn-add__mark">+</span> Añadir tarea
+      </button>
+      <p class="entry-form__error" id="form-error" hidden>Escribe un título antes de añadir la tarea.</p>
+    </section>
+
+    <section class="ledger" aria-label="Lista de tareas">
+      <ul id="task-list" class="task-list"></ul>
+      <p class="empty-state" id="empty-state">
+        La página está en blanco. Escribe tu primera tarea arriba.
+      </p>
+    </section>
+
+  </main>
+
+  <template id="task-template">
+    <li class="task" data-id="">
+      <button class="task__check" type="button" aria-label="Marcar como completada">
+        <svg viewBox="0 0 20 20" class="task__check-icon">
+          <polyline points="4,10 8,14 16,5" />
+        </svg>
+      </button>
+
+      <div class="task__body">
+        <div class="task__row">
+          <h2 class="task__title" tabindex="0" role="button" aria-expanded="false"></h2>
+          <span class="task__stamp">COMPLETADO</span>
+        </div>
+
+        <input class="task__title-input" type="text" maxlength="80" hidden>
+
+        <p class="task__description" hidden></p>
+      </div>
+
+      <div class="task__actions">
+        <button class="task__btn task__btn--edit" type="button" title="Editar título">✎</button>
+        <button class="task__btn task__btn--delete" type="button" title="Eliminar tarea">✕</button>
+      </div>
+    </li>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>

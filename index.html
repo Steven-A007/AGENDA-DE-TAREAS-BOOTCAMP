@@ -18,7 +18,7 @@
       <p class="stats" id="stats">Sin tareas todavía.</p>
     </header>
 
-    <section class="entry-form" aria-label="Agregar nueva tarea">
+    <form class="entry-form" id="task-form" aria-label="Agregar nueva tarea">
       <input
         type="text"
         id="input-title"
@@ -33,11 +33,11 @@
         rows="2"
         maxlength="280"
       ></textarea>
-      <button id="btn-add" class="btn-add" type="button">
+      <button id="btn-add" class="btn-add" type="submit">
         <span class="btn-add__mark">+</span> Añadir tarea
       </button>
       <p class="entry-form__error" id="form-error" hidden>Escribe un título antes de añadir la tarea.</p>
-    </section>
+    </form>
 
     <section class="ledger" aria-label="Lista de tareas">
       <ul id="task-list" class="task-list"></ul>

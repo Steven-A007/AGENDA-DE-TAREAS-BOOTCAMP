@@ -8,9 +8,9 @@ const emptyStateEl = document.getElementById("empty-state");
 const statsEl = document.getElementById("stats");
 const templateEl = document.getElementById("task-template");
 const todayEl = document.getElementById("today");
+const taskForm = document.getElementById("task-form");
 const titleInput = document.getElementById("input-title");
 const descInput = document.getElementById("input-description");
-const addBtn = document.getElementById("btn-add");
 const errorEl = document.getElementById("form-error");
 
 function loadTasks() {
@@ -43,7 +43,7 @@ function addTask(title, description) {
   const trimmedTitle = title.trim();
   if (!trimmedTitle) {
     errorEl.hidden = false;
-    return;
+    return false;
   }
   errorEl.hidden = true;
   tasks.unshift({
@@ -54,6 +54,7 @@ function addTask(title, description) {
   });
   saveTasks();
   render();
+  return true;
 }
 
 function deleteTask(id) {
@@ -145,21 +146,19 @@ function buildTaskElement(task) {
       titleInputEl.blur();
     }
   });
+
   deleteBtn.addEventListener("click", () => deleteTask(task.id));
+
   return node;
 }
 
-addBtn.addEventListener("click", () => {
-  addTask(titleInput.value, descInput.value);
-  titleInput.value = "";
-  descInput.value = "";
-  titleInput.focus();
-});
-
-titleInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    addBtn.click();
+taskForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const wasAdded = addTask(titleInput.value, descInput.value);
+  if (wasAdded) {
+    titleInput.value = "";
+    descInput.value = "";
+    titleInput.focus();
   }
 });
 

@@ -276,6 +276,22 @@ body {
   margin: 8px 0 0;
 }
 
+.task__description-input {
+  display: block;
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  border: none;
+  border-bottom: 1px solid var(--rust);
+  background: transparent;
+  resize: vertical;
+  padding: 6px 0 4px;
+  margin-top: 8px;
+}
+.task__description-input:focus { outline: none; }
+
 .task__actions {
   display: flex;
   gap: 4px;

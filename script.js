@@ -32,7 +32,7 @@ function saveTasks() {
 }
 
 function generateId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  return crypto.randomUUID();
 }
 
 function findTask(id) {
@@ -58,6 +58,8 @@ function addTask(title, description) {
 }
 
 function deleteTask(id) {
+  const task = findTask(id);
+  if (!task) return;
   tasks = tasks.filter((t) => t.id !== id);
   saveTasks();
   render();
@@ -71,12 +73,13 @@ function toggleCompleted(id) {
   render();
 }
 
-function editTaskTitle(id, newTitle) {
-  const trimmed = newTitle.trim();
-  if (!trimmed) return;
+function editTask(id, newTitle, newDescription) {
+  const trimmedTitle = newTitle.trim();
+  if (!trimmedTitle) return;
   const task = findTask(id);
   if (!task) return;
-  task.title = trimmed;
+  task.title = trimmedTitle;
+  task.description = newDescription.trim();
   saveTasks();
   render();
 }
@@ -102,6 +105,7 @@ function buildTaskElement(task) {
   const titleEl = node.querySelector(".task__title");
   const titleInputEl = node.querySelector(".task__title-input");
   const descEl = node.querySelector(".task__description");
+  const descInputEl = node.querySelector(".task__description-input");
   const editBtn = node.querySelector(".task__btn--edit");
   const deleteBtn = node.querySelector(".task__btn--delete");
 
@@ -124,31 +128,54 @@ function buildTaskElement(task) {
 
   const startEdit = () => {
     titleInputEl.value = task.title;
+    descInputEl.value = task.description;
+
     titleEl.hidden = true;
+    descEl.hidden = true;
     titleInputEl.hidden = false;
+    descInputEl.hidden = false;
+
     titleInputEl.focus();
     titleInputEl.select();
   };
 
   const finishEdit = () => {
-    editTaskTitle(task.id, titleInputEl.value);
+    editTask(task.id, titleInputEl.value, descInputEl.value);
+  };
+
+  const scheduleFinish = () => {
+    setTimeout(() => {
+      const active = document.activeElement;
+      if (active === titleInputEl || active === descInputEl) return;
+      finishEdit();
+    }, 0);
   };
 
   editBtn.addEventListener("click", startEdit);
-  titleInputEl.addEventListener("blur", finishEdit);
+  titleInputEl.addEventListener("blur", scheduleFinish);
+  descInputEl.addEventListener("blur", scheduleFinish);
+
   titleInputEl.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      titleInputEl.blur();
+      descInputEl.focus();
     }
     if (e.key === "Escape") {
       titleInputEl.value = task.title;
+      descInputEl.value = task.description;
       titleInputEl.blur();
     }
   });
 
+  descInputEl.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      titleInputEl.value = task.title;
+      descInputEl.value = task.description;
+      descInputEl.blur();
+    }
+  });
   deleteBtn.addEventListener("click", () => deleteTask(task.id));
-
+  
   return node;
 }
 

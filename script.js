@@ -2,6 +2,8 @@ const STORAGE_KEY = "todo-app.tasks";
 
 /** @type {{id:string, title:string, description:string, completed:boolean}[]} */
 let tasks = [];
+let editingId = null;
+let expandedIds = new Set();
 
 const listEl = document.getElementById("task-list");
 const emptyStateEl = document.getElementById("empty-state");
@@ -61,6 +63,8 @@ function deleteTask(id) {
   const task = findTask(id);
   if (!task) return;
   tasks = tasks.filter((t) => t.id !== id);
+  expandedIds.delete(id);
+  if (editingId === id) editingId = null;
   saveTasks();
   render();
 }
@@ -68,9 +72,29 @@ function deleteTask(id) {
 function toggleCompleted(id) {
   const task = findTask(id);
   if (!task) return;
+  if (editingId === id) {
+    commitPendingEdit();
+  }
   task.completed = !task.completed;
   saveTasks();
   render();
+}
+
+function commitPendingEdit() {
+  if (editingId === null) return;
+  const id = editingId;
+  const node = listEl.querySelector(`.task[data-id="${id}"]`);
+  editingId = null;
+  if (!node) return;
+  const titleInputEl = node.querySelector(".task__title-input");
+  const descInputEl = node.querySelector(".task__description-input");
+  if (!titleInputEl || !descInputEl) return;
+  const trimmedTitle = titleInputEl.value.trim();
+  const task = findTask(id);
+  if (!trimmedTitle || !task) return;
+  task.title = trimmedTitle;
+  task.description = descInputEl.value.trim();
+  saveTasks();
 }
 
 function editTask(id, newTitle, newDescription) {
@@ -80,7 +104,13 @@ function editTask(id, newTitle, newDescription) {
   if (!task) return;
   task.title = trimmedTitle;
   task.description = newDescription.trim();
+  editingId = null;
   saveTasks();
+  render();
+}
+
+function cancelEdit() {
+  editingId = null;
   render();
 }
 
@@ -108,15 +138,22 @@ function buildTaskElement(task) {
   const descInputEl = node.querySelector(".task__description-input");
   const editBtn = node.querySelector(".task__btn--edit");
   const deleteBtn = node.querySelector(".task__btn--delete");
-
+  const isEditing = editingId === task.id;
+  const isExpanded = expandedIds.has(task.id);
   titleEl.textContent = task.title;
   descEl.textContent = task.description || "Sin descripción.";
+  titleEl.hidden = isEditing;
+  titleInputEl.hidden = !isEditing;
+  descEl.hidden = isEditing || !isExpanded;
+  descInputEl.hidden = !isEditing;
+  titleEl.setAttribute("aria-expanded", String(isExpanded));
   checkBtn.addEventListener("click", () => toggleCompleted(task.id));
 
   const toggleExpand = () => {
-    const isHidden = descEl.hidden;
-    descEl.hidden = !isHidden;
-    titleEl.setAttribute("aria-expanded", String(isHidden));
+    if (editingId === task.id) return; // no colapsar mientras se edita
+    if (expandedIds.has(task.id)) expandedIds.delete(task.id);
+    else expandedIds.add(task.id);
+    render();
   };
   titleEl.addEventListener("click", toggleExpand);
   titleEl.addEventListener("keydown", (e) => {
@@ -127,55 +164,56 @@ function buildTaskElement(task) {
   });
 
   const startEdit = () => {
+    editingId = task.id;
+    render();
+  };
+
+  if (isEditing) {
     titleInputEl.value = task.title;
     descInputEl.value = task.description;
+    requestAnimationFrame(() => {
+      titleInputEl.focus();
+      titleInputEl.select();
+    });
 
-    titleEl.hidden = true;
-    descEl.hidden = true;
-    titleInputEl.hidden = false;
-    descInputEl.hidden = false;
+    const finishEdit = () => editTask(task.id, titleInputEl.value, descInputEl.value);
 
-    titleInputEl.focus();
-    titleInputEl.select();
-  };
+    const scheduleFinish = (e) => {
+      requestAnimationFrame(() => {
+        if (editingId !== task.id) return; // ya se resolvió por otra vía
+        const active = document.activeElement;
+        if (active === titleInputEl || active === descInputEl) return;
+        finishEdit();
+      });
+    };
 
-  const finishEdit = () => {
-    editTask(task.id, titleInputEl.value, descInputEl.value);
-  };
+    titleInputEl.addEventListener("blur", scheduleFinish);
+    descInputEl.addEventListener("blur", scheduleFinish);
 
-  const scheduleFinish = () => {
-    setTimeout(() => {
-      const active = document.activeElement;
-      if (active === titleInputEl || active === descInputEl) return;
-      finishEdit();
-    }, 0);
-  };
+    titleInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        descInputEl.focus();
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        cancelEdit();
+      }
+    });
 
-  editBtn.addEventListener("click", startEdit);
-  titleInputEl.addEventListener("blur", scheduleFinish);
-  descInputEl.addEventListener("blur", scheduleFinish);
+    descInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        cancelEdit();
+      }
+    });
 
-  titleInputEl.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      descInputEl.focus();
-    }
-    if (e.key === "Escape") {
-      titleInputEl.value = task.title;
-      descInputEl.value = task.description;
-      titleInputEl.blur();
-    }
-  });
-
-  descInputEl.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      titleInputEl.value = task.title;
-      descInputEl.value = task.description;
-      descInputEl.blur();
-    }
-  });
+    editBtn.addEventListener("click", finishEdit);
+  } else {
+    editBtn.addEventListener("click", startEdit);
+  }
   deleteBtn.addEventListener("click", () => deleteTask(task.id));
-  
+
   return node;
 }
 

@@ -245,6 +245,8 @@ body {
   color: var(--ink);
 }
 .task__title-input:focus { outline: none; }
+.task__title-input[hidden],
+.task__description-input[hidden] { display: none; }
 
 .task__stamp {
   font-family: var(--font-mono);
